@@ -1,0 +1,26 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: parcel-classifier-queue
+  namespace: logix-inference
+spec:
+  scaleTargetRef:
+    name: parcel-classifier
+  pollingInterval: 10
+  cooldownPeriod: 120
+  minReplicaCount: 1
+  maxReplicaCount: 16
+  triggers:
+    - type: prometheus
+      metricType: Value
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc:9090
+        metricName: classification_queue_ready
+        query: sum(classification_queue_messages_ready)
+        threshold: "100"
+    - type: cron
+      metadata:
+        timezone: Asia/Ho_Chi_Minh
+        start: "0 8 * * 1-6"
+        end: "0 12 * * 1-6"
+        desiredReplicas: "2"

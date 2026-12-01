@@ -1,0 +1,56 @@
+app:
+  name: "LogiX-VN parcel image classifier"
+  one_line: "Sorting-station clients submit a batch of parcel crops and receive a parcel-class prediction plus confidence."
+load:
+  peak_rps: 100
+  peak_to_avg: 5
+  slo_p95_ms: 250
+  assumption_why: "Planning target, not production telemetry: 20 batches/s average and 100 batches/s during a four-hour dispatch window; each request contains 16 parcel crops, so peak is 1600 images/s. The current repo has no real-user traffic history."
+tiers:
+  - name: "API validation and queue gateway"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+    per_replica_rps: 250
+    target_util: 0.7
+    replicas_peak: 1
+    replicas_min: 1
+    latency_s: 0.01
+    in_flight: 1.0
+    cold_start_s: 5
+    scale_signal: "cpu"
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: "Batched ResNet-18 inference"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 129.08131895943464
+    target_util: 0.7
+    replicas_peak: 2
+    replicas_min: 1
+    latency_s: 0.004760100004205015
+    in_flight: 0.47601000042050157
+    cold_start_s: 40
+    scale_signal: "queue_depth"
+    gpu: {type: "NVIDIA T4", per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {X_gpu_img_s: 2065.3011033509542, T_cold_s: 0.18592030000581872}
+  from_s2: {queue_policy_p95_wait_s: 1, cpu_policy_p95_wait_s: 210}
+cost:
+  gpu_hour_usd: 0.526
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 28
+  usd_per_1k_requests: 0.00852314814814815
+failure_modes:
+  - what: "Low-light, blurred or truncated parcel crop drives an incorrect class with high apparent confidence."
+    detect: "Track confidence and unknown-class rates by camera and depot; alert when the low-confidence/review rate doubles from its rolling baseline."
+    respond: "Return a review-required result, route the parcel to manual sorting, and quarantine the camera feed until exposure/focus is corrected."
+  - what: "A depot or route creates a hot partition and its queue grows while other workers are idle."
+    detect: "Compare per-shard queue depth and processed counts; alert above 1.25x max-to-mean imbalance or on sustained oldest-message age."
+    respond: "Shard on the stable full parcel ID, add workers for the hot queue, and replay idempotently using the parcel ID as the deduplication key."
+  - what: "A GPU pod fails to load weights or hits CUDA out-of-memory during a batch."
+    detect: "Readiness remains false; alert on CUDA OOM, failed model-load events, and GPU memory headroom below 10%."
+    respond: "Remove the pod from service, retry queued batches on a healthy replica, cap dynamic batch size at 16, and roll back the model artifact if the failure follows a release."
+  - what: "A new model artifact changes labels or confidence calibration unexpectedly."
+    detect: "Compare model revision, class histogram, confidence distribution, and canary agreement against the pinned artifact."
+    respond: "Stop rollout, pin the last-known-good model digest, and send low-confidence parcels to review until the canary passes again."

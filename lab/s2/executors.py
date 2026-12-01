@@ -26,13 +26,24 @@ def run_threads(fn, tasks, n):
 
 
 def run_processes(fn, tasks, n):
+    if not tasks:
+        return []
+    columns = tuple(map(list, zip(*tasks)))
     with ProcessPoolExecutor(max_workers=n) as ex:
-        return list(ex.map(lambda t: fn(*t), tasks))
+        return list(ex.map(fn, *columns))
 
 
 async def run_async(afn, tasks, n):
     """Run `afn(*task)` coroutines with at most n in flight. Return results in task order."""
-    raise NotImplementedError("TODO: section 2, stage 4")
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    semaphore = asyncio.Semaphore(n)
+
+    async def run_one(task):
+        async with semaphore:
+            return await afn(*task)
+
+    return await asyncio.gather(*(run_one(task) for task in tasks))
 
 
 RUNNERS = {"sequential": run_sequential, "threads": run_threads, "processes": run_processes}

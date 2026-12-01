@@ -1,0 +1,11 @@
+{
+  "source": "bench_pinned_io.json",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "valid": true,
+  "X_gpu_img_s": 2065.3011033509542,
+  "batch": 16,
+  "p50_ms": 3.2116999936988577,
+  "p95_ms": 4.760100004205015,
+  "T_cold_s": 0.18592030000581872,
+  "time": 1796134382.6957386
+}

@@ -50,15 +50,42 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Scale from estimated offered load and queued work, with delayed scale-down.
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
+    ``running`` is the work served in the latest one-second replay tick. Across
+    decision intervals, queue growth reveals work that was not served, so add
+    positive queue growth to the served rate to estimate incoming work. A two
+    second drain target keeps backlog from becoming a long tail after bursts.
     """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    previous_t = mem.get("previous_t")
+    previous_waiting = mem.get("previous_waiting")
+    elapsed = max(1.0, obs.t - previous_t) if previous_t is not None else float(DECIDE_EVERY)
+    growth = 0.0 if previous_waiting is None else max(0.0, (obs.waiting - previous_waiting) / elapsed)
+    offered_rps = max(float(obs.running), float(obs.running) + growth)
+    previous_rate = mem.get("previous_rate")
+    # Estimate a positive ramp from consecutive decision windows, then reserve
+    # the work expected during this replica's cold start (lambda * T_cold).
+    ramp_rps2 = 0.0 if previous_rate is None else max(0.0, (offered_rps - previous_rate) / elapsed)
+    ramp_rps2 = min(ramp_rps2, 1.5)  # avoid treating one noisy sample as a sustained ramp
+    mem["previous_t"] = obs.t
+    mem["previous_waiting"] = obs.waiting
+    mem["previous_rate"] = offered_rps
+
+    # Pending replicas count toward the target; queued work is drained toward a
+    # two-second wait target while the cold-start headroom protects the ramp.
+    demand = offered_rps + ramp_rps2 * obs.cold_s + obs.waiting / 2.0
+    desired = math.ceil(demand / max(1.0, obs.capacity))
+    desired = max(MIN_WORKERS, min(MAX_WORKERS, desired))
+
+    current = obs.ready + obs.starting
+    history = mem.setdefault("queue_recs", [])
+    history.append((obs.t, desired))
+    history[:] = [(t, n) for t, n in history if obs.t - t <= 30]
+    if desired < current:
+        # Keep surplus capacity through short valleys; never shed capacity
+        # while requests are queued.
+        desired = current if obs.waiting else max(n for _, n in history)
+    return desired
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}
