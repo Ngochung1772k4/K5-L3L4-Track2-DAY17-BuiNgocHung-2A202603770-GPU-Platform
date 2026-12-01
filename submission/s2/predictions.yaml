@@ -1,0 +1,17 @@
+# Section 2 · initial predictions, saved before matrix as required.
+n_workers: 8
+w1_route_cost:
+  threads: 1.0
+  processes: 5.0
+  async: 1.0
+  why: "W1 is pure Python and holds the GIL; processes should scale across cores while threads and async should stay near sequential."
+w2_checksum:
+  threads: 5.0
+  processes: 5.0
+  async: 1.0
+  why: "hashlib releases the GIL during large updates, so threads and processes should both help until memory bandwidth saturates."
+w3_remote_call:
+  threads: 6.5
+  processes: 5.5
+  async: 7.5
+  why: "W3 spends most of its time waiting on 60 ms socket calls; bounded concurrency should approach the 8-worker limit, with less startup overhead for async."
