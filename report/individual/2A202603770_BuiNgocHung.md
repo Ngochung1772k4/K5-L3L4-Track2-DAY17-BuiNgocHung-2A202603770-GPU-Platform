@@ -51,7 +51,7 @@ The default Windows console encoding (`cp1252`) could not print some CLI chart c
 
 The final public self-check reports **67/67 scripted points**. The `pinned_io` run measures 4.15× baseline and 0.996 agreement, exceeding the provisional 2× RTX 3050 inference floor; the repo marks this floor uncalibrated. S3 consistency passes **19/19** and status reports **14/14** deliverables. TA-judged points have not been scored.
 
-The AWS/Kubernetes manifests are design examples and were not applied to a live cluster. AWS CLI identity lookup returned `NoCredentials`, so there was no authenticated account or bucket to receive an S3 upload. Email, LMS URL, scheduled class date, and LMS submission details were unavailable locally. Codex assisted with code, analysis, and report drafting; benchmark and checker outputs are from this workspace and should be reviewed before external submission.
+The AWS/Kubernetes manifests remain design examples and were not applied to a live cluster. After the AWS session was renewed, a private bucket was created in `ap-southeast-2` and the `pinned_io` evidence bundle was uploaded under `lab17/s1/pinned_io/`: the run and baseline JSON, exported summary, pipeline source, S1 stack/optimization notes, and baseline profile summary. SHA-256 checks matched for all seven objects; uploads use AES256 server-side encryption, and bucket public access is blocked with bucket-owner-enforced ownership. Email, LMS URL, scheduled class date, and LMS submission details were unavailable locally. Codex assisted with code, analysis, and report drafting; benchmark and checker outputs are from this workspace and should be reviewed before external submission.
 
 ## 6. Self-assessment by checkpoint
 
