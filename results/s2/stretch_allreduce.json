@@ -1,0 +1,43 @@
+{
+  "backend": "gloo",
+  "device": "cpu",
+  "host": "Windows-11-10.0.26200-SP0",
+  "torch": "2.14.1+cu126",
+  "method": "spawn",
+  "results": [
+    {
+      "workers": 2,
+      "elements": 2097152,
+      "tensor_bytes": 8388608,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 25.757949999388075,
+      "p95_ms": 54.7042236328125,
+      "rank_p50_ms": [
+        25.645850000728387,
+        25.647799997386755
+      ],
+      "all_reduce_sum_verified": true,
+      "ring_equivalent_bytes_per_rank": 8388608.0,
+      "effective_gib_s": 0.3033044167018571
+    },
+    {
+      "workers": 4,
+      "elements": 2097152,
+      "tensor_bytes": 8388608,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 15.525250000791857,
+      "p95_ms": 48.202110290527344,
+      "rank_p50_ms": [
+        13.687399998161709,
+        13.873750001948792,
+        14.06334999774117,
+        13.954900001408532
+      ],
+      "all_reduce_sum_verified": true,
+      "ring_equivalent_bytes_per_rank": 12582912.0,
+      "effective_gib_s": 0.7548187629443835
+    }
+  ]
+}

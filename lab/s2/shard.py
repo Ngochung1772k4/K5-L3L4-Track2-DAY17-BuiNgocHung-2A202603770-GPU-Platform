@@ -1,9 +1,10 @@
-"""Section 2 · stage 5b · how parcels are split across worker processes.  YOU EDIT THIS FILE.
+"""Section 2 · stage 5b · deterministic, balanced parcel sharding.
 
 Each worker process receives the FULL list of parcel ids and keeps only the ones where
 shard_of(shard_key(parcel), n) == its rank. Run `python run.py s2 shard` and read the report:
 every parcel must be processed exactly once, and no worker should carry most of the load.
-There are two separate problems in the code below.
+Use the full parcel ID as the key and a stable digest so every spawned process
+assigns the same parcel to the same worker.
 """
 from __future__ import annotations
 

@@ -31,7 +31,7 @@ The shard key is the full unique parcel ID, hashed with stable BLAKE2b rather th
 
 ## CPU versus queue autoscaling
 
-The exported replay uses the measured S1 model cold start of 0.1859 s and trace seed 1947. The CPU policy stayed at one worker: simulated busy CPU tops out at 15%, well below its HPA-style 60% target, although the queue grows. The queue policy estimates offered work from served work plus positive queue growth, forecasts a rising ramp across `T_cold`, counts pending workers, drains backlog toward a two-second target, and keeps a 30-second scale-down window.
+The exported replay uses the measured S1 model cold start of 0.1551 s and trace seed 1947. The CPU policy stayed at one worker: simulated busy CPU tops out at 15%, well below its HPA-style 60% target, although the queue grows. The queue policy estimates offered work from served work plus positive queue growth, forecasts a rising ramp across `T_cold`, counts pending workers, drains backlog toward a two-second target, and keeps a 30-second scale-down window.
 
 | Policy | p95 wait | Worker-seconds | Late task-seconds | Simulated cost* |
 |---|---:|---:|---:|---:|

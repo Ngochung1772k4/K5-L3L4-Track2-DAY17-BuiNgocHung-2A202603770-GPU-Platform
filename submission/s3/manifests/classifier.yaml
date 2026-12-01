@@ -27,7 +27,7 @@ spec:
             - name: MODEL_URI
               value: s3://logix-models/resnet18/current/
             - name: MAX_BATCH_SIZE
-              value: "16"
+              value: "64"
           resources:
             requests:
               cpu: "2"

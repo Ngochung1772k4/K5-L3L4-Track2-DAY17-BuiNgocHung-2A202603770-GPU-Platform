@@ -1,0 +1,71 @@
+{
+  "python": "3.14.5 free-threading build (main, May 10 2026, 19:32:40) [MSC v.1944 64 bit (AMD64)]",
+  "implementation": "cpython",
+  "gil_enabled": false,
+  "cpu_count": 12,
+  "tasks": 16,
+  "steps_per_task": 800000,
+  "repeats": 3,
+  "results": [
+    {
+      "mode": "sequential",
+      "workers": 1,
+      "p50_s": 3.3397112999955425,
+      "runs_s": [
+        3.4041983999995864,
+        3.3397112999955425,
+        3.2544453000009526
+      ],
+      "speedup": 1.0,
+      "results_match": true
+    },
+    {
+      "mode": "threads",
+      "workers": 1,
+      "p50_s": 3.3452223999993294,
+      "runs_s": [
+        3.140214699997159,
+        3.3452223999993294,
+        3.3698566000020946
+      ],
+      "speedup": 0.9983525460059732,
+      "results_match": true
+    },
+    {
+      "mode": "threads",
+      "workers": 2,
+      "p50_s": 1.2402270000020508,
+      "runs_s": [
+        1.146091399998113,
+        1.288879800005816,
+        1.2402270000020508
+      ],
+      "speedup": 2.692822604241014,
+      "results_match": true
+    },
+    {
+      "mode": "threads",
+      "workers": 4,
+      "p50_s": 0.8296008999968763,
+      "runs_s": [
+        0.8296008999968763,
+        0.7220881000030204,
+        0.8305341000013868
+      ],
+      "speedup": 4.025684277835424,
+      "results_match": true
+    },
+    {
+      "mode": "threads",
+      "workers": 8,
+      "p50_s": 0.5277077999999165,
+      "runs_s": [
+        0.5277077999999165,
+        0.5106264999994892,
+        0.5468630000032135
+      ],
+      "speedup": 6.328713162845179,
+      "results_match": true
+    }
+  ]
+}

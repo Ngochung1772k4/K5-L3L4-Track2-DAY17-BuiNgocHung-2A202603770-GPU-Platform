@@ -1,0 +1,26 @@
+{
+  "framework": "ray-local",
+  "ray_version": "2.60.1",
+  "workers": 4,
+  "total": 6000,
+  "processed_once": 6000,
+  "duplicates": 0,
+  "missing": 0,
+  "per_worker": {
+    "0": 1495,
+    "1": 1526,
+    "2": 1502,
+    "3": 1477
+  },
+  "per_worker_s": {
+    "0": 1.7658459999947809,
+    "1": 1.797303200000897,
+    "2": 1.7834055999992415,
+    "3": 1.7049936999974307
+  },
+  "wall_s": 1.8787777999968966,
+  "worker_time_p50_s": 1.7746257999970112,
+  "imbalance": 1.0173333333333334,
+  "process_reference_wall_s": 1.8888350000052014,
+  "ray_vs_process_wall_ratio": 0.9946754480892841
+}

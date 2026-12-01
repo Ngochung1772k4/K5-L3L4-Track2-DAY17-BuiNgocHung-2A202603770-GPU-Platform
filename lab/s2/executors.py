@@ -1,14 +1,12 @@
-"""Section 2 · ways to run N tasks.  YOU EDIT THIS FILE.
+"""Section 2 · ways to run N tasks.
 
 Every runner takes the same arguments and returns the list of results in task order:
     run_xxx(fn, tasks, n) -> list
 where `tasks` is a list of tuples of ints and `fn(*task)` does one unit of work.
 
-Status:
-    run_sequential   given
-    run_threads      given
-    run_processes    given, but it does NOT work yet on Windows/macOS (or with spawn). Find out why.
-    run_async        TODO (IO work only: use the async variant of W3)
+The process runner uses a top-level picklable callable and ordered argument columns,
+so it works with the Windows/macOS ``spawn`` start method. The async runner limits
+in-flight coroutines with a semaphore and preserves task order.
 """
 from __future__ import annotations
 

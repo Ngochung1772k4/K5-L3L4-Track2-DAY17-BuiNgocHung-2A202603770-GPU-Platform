@@ -1,0 +1,175 @@
+{
+  "python": "3.13.15",
+  "torch": "2.14.1+cu126",
+  "torchvision": "0.29.1+cu126",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "image": "data\\yolox\\dog.jpg",
+  "weights": "data\\yolox\\weights\\yolox_tiny.pth",
+  "input_size": [
+    416,
+    416
+  ],
+  "results": [
+    {
+      "name": "baseline_fp32_b1",
+      "batch_size": 1,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 107.459,
+      "p95_ms": 165.94,
+      "images_s": 8.7,
+      "stages_p50_ms": {
+        "preprocess_ms": 10.149,
+        "h2d_ms": 0.841,
+        "forward_ms": 86.397,
+        "postprocess_ms": 7.718,
+        "return_cpu_ms": 0.201
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.0,
+        "detection_count_delta": 0
+      }
+    },
+    {
+      "name": "fused_channels_last_fp32_b1",
+      "batch_size": 1,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 87.949,
+      "p95_ms": 113.861,
+      "images_s": 10.22,
+      "stages_p50_ms": {
+        "preprocess_ms": 8.666,
+        "h2d_ms": 1.612,
+        "forward_ms": 68.107,
+        "postprocess_ms": 6.277,
+        "return_cpu_ms": 0.184
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.0086517333984375,
+        "detection_count_delta": 0
+      }
+    },
+    {
+      "name": "fused_channels_last_fp16_b1",
+      "batch_size": 1,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 67.637,
+      "p95_ms": 189.056,
+      "images_s": 11.55,
+      "stages_p50_ms": {
+        "preprocess_ms": 6.659,
+        "h2d_ms": 3.077,
+        "forward_ms": 48.497,
+        "postprocess_ms": 5.761,
+        "return_cpu_ms": 0.168
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.1290130615234375,
+        "detection_count_delta": 0
+      }
+    },
+    {
+      "name": "fused_channels_last_fp32_b4",
+      "batch_size": 4,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 105.308,
+      "p95_ms": 196.717,
+      "images_s": 33.24,
+      "stages_p50_ms": {
+        "preprocess_ms": 27.694,
+        "h2d_ms": 3.726,
+        "forward_ms": 58.793,
+        "postprocess_ms": 15.895,
+        "return_cpu_ms": 0.614
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.02136993408203125,
+        "detection_count_delta": 0
+      }
+    },
+    {
+      "name": "fused_channels_last_fp32_b8",
+      "batch_size": 8,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 147.144,
+      "p95_ms": 237.477,
+      "images_s": 48.96,
+      "stages_p50_ms": {
+        "preprocess_ms": 50.967,
+        "h2d_ms": 6.048,
+        "forward_ms": 50.186,
+        "postprocess_ms": 26.413,
+        "return_cpu_ms": 0.811
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.02272796630859375,
+        "detection_count_delta": 0
+      }
+    },
+    {
+      "name": "fused_channels_last_fp16_b4",
+      "batch_size": 4,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 87.966,
+      "p95_ms": 112.941,
+      "images_s": 43.57,
+      "stages_p50_ms": {
+        "preprocess_ms": 23.357,
+        "h2d_ms": 3.868,
+        "forward_ms": 41.813,
+        "postprocess_ms": 13.757,
+        "return_cpu_ms": 0.477
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.11193084716796875,
+        "detection_count_delta": 0
+      }
+    },
+    {
+      "name": "fused_channels_last_fp16_b8",
+      "batch_size": 8,
+      "warmup": 5,
+      "repeats": 20,
+      "p50_ms": 224.375,
+      "p95_ms": 370.471,
+      "images_s": 30.34,
+      "stages_p50_ms": {
+        "preprocess_ms": 74.726,
+        "h2d_ms": 10.861,
+        "forward_ms": 79.708,
+        "postprocess_ms": 46.578,
+        "return_cpu_ms": 1.169
+      },
+      "agreement_to_baseline": {
+        "baseline_detections": 3,
+        "candidate_detections": 3,
+        "class_ids_match_in_order": true,
+        "max_abs_diff_aligned": 0.1830596923828125,
+        "detection_count_delta": 0
+      }
+    }
+  ]
+}

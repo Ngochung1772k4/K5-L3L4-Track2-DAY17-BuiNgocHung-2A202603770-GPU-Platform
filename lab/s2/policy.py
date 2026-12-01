@@ -1,4 +1,4 @@
-"""Section 2 · autoscaling policies.  YOU EDIT THIS FILE (policy_queue).
+"""Section 2 · reference CPU and queue-aware autoscaling policies.
 
 A policy is called every DECIDE_EVERY seconds with an observation and a dict it may use
 as memory. It returns the number of workers it wants (the controller clamps to [MIN, MAX]).

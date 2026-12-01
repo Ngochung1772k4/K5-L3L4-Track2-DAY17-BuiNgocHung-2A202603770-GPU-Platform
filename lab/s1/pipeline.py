@@ -26,21 +26,25 @@ from lab.common import DATA
 
 IMAGE_SIZE = 64          # the camera crop size used at the sorting station
 BATCH_SIZE = 16
-INFER_BATCH = 16
+INFER_BATCH = 64
 NUM_WORKERS = 0
 MEAN, STD = (0.491, 0.482, 0.447), (0.247, 0.243, 0.262)
 
 
 class ParcelImages(torch.utils.data.Dataset):
-    def __init__(self, split: str):
+    def __init__(self, split: str, raw_uint8: bool = False):
         d = np.load(DATA / "cifar10k.npz")
         self.x, self.y = d[f"x_{split}"], d[f"y_{split}"]
         self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
+        self.raw_uint8 = raw_uint8
 
     def __len__(self):
         return len(self.y)
 
     def __getitem__(self, i):
+        if self.raw_uint8:
+            # Keep source pixels compact; resize and normalize on the GPU.
+            return torch.from_numpy(self.x[i].copy()).permute(2, 0, 1), int(self.y[i])
         img = Image.fromarray(self.x[i]).resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
         return self.tf(img), int(self.y[i])
 
@@ -60,7 +64,7 @@ def train_loader():
 
 
 def infer_loader():
-    return torch.utils.data.DataLoader(ParcelImages("test"), batch_size=INFER_BATCH,
+    return torch.utils.data.DataLoader(ParcelImages("test", raw_uint8=True), batch_size=INFER_BATCH,
                                        shuffle=False, num_workers=NUM_WORKERS,
                                        pin_memory=torch.cuda.is_available())
 
@@ -83,9 +87,18 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
 
 
 def prepare_for_inference(model, device):
-    return model.to(device).eval()
+    model = model.to(device).eval()
+    model._input_mean = torch.tensor(MEAN, dtype=torch.float32, device=device).view(1, 3, 1, 1)
+    model._input_std = torch.tensor(STD, dtype=torch.float32, device=device).view(1, 3, 1, 1)
+    return model
 
 
 @torch.no_grad()
 def infer_step(model, x):
+    if x.dtype == torch.uint8:
+        x = F.interpolate(x.float(), size=(IMAGE_SIZE, IMAGE_SIZE), mode="bilinear", align_corners=False)
+        # PIL's RGB resize rounds to byte values before ToTensor; mirror that
+        # quantization so predictions agree with the frozen preprocessing path.
+        x.round_().div_(255.0)
+        x.sub_(model._input_mean).div_(model._input_std)
     return model(x)
